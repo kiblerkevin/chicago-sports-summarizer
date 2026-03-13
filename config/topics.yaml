@@ -1,0 +1,37 @@
+topics:
+  - name: "Game Recaps"
+    description: "Summaries and analysis of recent games, scores, and standout performances"
+    keywords: ["game", "score", "win", "loss", "recap", "highlights", "final", "defeat", "victory"]
+  
+  - name: "Injuries & Health"
+    description: "Player injury reports, recovery updates, and health status"
+    keywords: ["injury", "injured", "out", "questionable", "return", "health", "recovery", "rehab", "IL", "IR"]
+  
+  - name: "Roster Moves"
+    description: "Signings, releases, call-ups, and roster changes"
+    keywords: ["signed", "released", "waived", "roster", "call-up", "designated", "acquired", "claimed"]
+  
+  - name: "Trade Rumors"
+    description: "Trade speculation, rumors, and deadline news"
+    keywords: ["trade", "rumor", "deadline", "speculation", "deal", "swap", "package"]
+  
+  - name: "Playoff Race"
+    description: "Standings, playoff implications, and postseason outlook"
+    keywords: ["playoff", "standings", "race", "postseason", "clinch", "elimination", "wild card", "division"]
+  
+  - name: "Controversies & Drama"
+    description: "Off-field issues, disputes, and controversial moments"
+    keywords: ["controversy", "dispute", "drama", "suspension", "fine", "incident", "altercation"]
+  
+  - name: "Opinion & Analysis"
+    description: "Expert opinions, analysis pieces, and commentary"
+    keywords: ["opinion", "analysis", "column", "perspective", "take", "commentary", "editorial"]
+  
+  - name: "Off-Season News"
+    description: "Draft, free agency, and off-season developments"
+    keywords: ["draft", "free agency", "off-season", "prospect", "combine", "scouting"]
+
+evolution:
+  enabled: true
+  review_frequency_days: 30
+  min_articles_for_new_topic: 10
