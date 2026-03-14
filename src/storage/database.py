@@ -58,6 +58,7 @@ class Summary(Base):
     posted_at = Column(DateTime)
     wordpress_post_id = Column(Integer)
     rejection_reason = Column(Text)
+    article_urls = Column(Text)  # Comma-separated URLs of articles included in summary
     
     metrics = relationship("QualityMetric", back_populates="summary", uselist=False)
 

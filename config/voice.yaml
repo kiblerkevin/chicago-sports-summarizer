@@ -1,0 +1,67 @@
+# =============================================================================
+# Voice & Style Configuration
+# =============================================================================
+# This file defines the writing voice for all generated blog post summaries.
+# Fill in each section below, then the agent will use it on every run.
+#
+# HOW TO USE:
+#   1. Fill in the "tone", "perspective", and "style_rules" sections
+#   2. Replace the placeholder examples in "few_shot_examples" with 2-3
+#      paragraphs written in your own voice about any Chicago sports topic
+#   3. Save the file — no code changes needed
+# =============================================================================
+
+# One sentence describing the overall tone of the blog
+# Example: "Enthusiastic but balanced, like a lifelong Chicago fan who has
+#           seen it all but never lost hope"
+tone: "TODO: Describe your tone here"
+
+# The perspective or persona the writer takes
+# Example: "A die-hard Chicago fan who respects all seven teams equally and
+#           never sugarcoats bad performances"
+perspective: "TODO: Describe your perspective here"
+
+style_rules:
+  # Rules the LLM will follow when writing. Add or remove as needed.
+  # Example entries:
+  #   - "Use 'we' and 'our' when referring to Chicago teams"
+  #   - "Lead each section with the most surprising or dramatic story"
+  #   - "End each topic section with a forward-looking sentence"
+  #   - "Keep sentences short and punchy — no run-ons"
+  - "TODO: Add your first style rule"
+  - "TODO: Add your second style rule"
+  - "TODO: Add more rules as needed"
+
+avoid:
+  # Phrases, habits, or styles to explicitly avoid.
+  # Example entries:
+  #   - "Never use clichés like 'at the end of the day' or 'gave 110 percent'"
+  #   - "Avoid overly formal or corporate language"
+  #   - "Do not editorialize on referee decisions"
+  - "TODO: Add things to avoid"
+
+# =============================================================================
+# Few-Shot Writing Examples
+# =============================================================================
+# Provide 2-3 example paragraphs written in YOUR voice.
+# These are the most important part — the LLM will mimic these directly.
+# They do not need to be polished. Write them as you naturally would.
+# Each example should be 3-6 sentences about any Chicago sports topic.
+# =============================================================================
+
+few_shot_examples:
+  - topic: "TODO: Topic of your first example (e.g. Game Recap)"
+    text: |
+      TODO: Write your first example paragraph here. This should sound exactly
+      like you. It can be about any Chicago sports moment, real or hypothetical.
+      The LLM will use this as a direct reference for how to write.
+
+  - topic: "TODO: Topic of your second example (e.g. Roster Move)"
+    text: |
+      TODO: Write your second example paragraph here. Try to pick a different
+      topic than the first example so the LLM sees your voice across contexts.
+
+  - topic: "TODO: Topic of your third example (e.g. Opinion)"
+    text: |
+      TODO: Optional third example. More examples improve consistency.
+      Remove this entry entirely if you only want two examples.
