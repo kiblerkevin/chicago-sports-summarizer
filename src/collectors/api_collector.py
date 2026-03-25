@@ -3,7 +3,7 @@ import os
 from datetime import datetime, timedelta
 from typing import List, Dict
 import yaml
-from src.utils.logger import setup_logger
+from utils.logger import setup_logger
 
 logger = setup_logger(__name__)
 

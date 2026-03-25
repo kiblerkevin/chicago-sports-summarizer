@@ -3,17 +3,17 @@ rss_feeds:
     url: "https://www.espn.com/espn/rss/chicago/news"
     teams: ["bulls", "bears", "cubs", "white_sox", "blackhawks"]
     enabled: true
-  
+
   - name: "Chicago Tribune Sports"
     url: "https://www.chicagotribune.com/sports/rss2.0.xml"
     teams: ["all"]
     enabled: true
-  
+
   - name: "Chicago Sun-Times Sports"
-    url: "https://chicago.suntimes.com/sports/rss"
+    url: "https://chicago.suntimes.com/rss/sports/"
     teams: ["all"]
     enabled: true
-  
+
   - name: "Bleacher Report - Chicago"
     url: "https://bleacherreport.com/chicago-sports.rss"
     teams: ["all"]
@@ -26,14 +26,14 @@ apis:
     language: "en"
     sort_by: "publishedAt"
     page_size: 100
-  
+
   serpapi:
     enabled: false
     query: "Chicago sports news"
     num_results: 50
 
 collection:
-  lookback_hours: 24
+  lookback_hours: 48
   max_articles: 100
   timeout_seconds: 30
   retry_attempts: 3
@@ -44,32 +44,32 @@ teams:
     sport: "basketball"
     league: "NBA"
     keywords: ["bulls", "chicago bulls", "nba chicago"]
-  
+
   - name: "Chicago Bears"
     sport: "football"
     league: "NFL"
     keywords: ["bears", "chicago bears", "nfl chicago"]
-  
+
   - name: "Chicago Cubs"
     sport: "baseball"
     league: "MLB"
     keywords: ["cubs", "chicago cubs", "mlb chicago", "wrigley"]
-  
+
   - name: "Chicago White Sox"
     sport: "baseball"
     league: "MLB"
     keywords: ["white sox", "chicago white sox", "sox", "guaranteed rate"]
-  
+
   - name: "Chicago Blackhawks"
     sport: "hockey"
     league: "NHL"
     keywords: ["blackhawks", "chicago blackhawks", "hawks", "nhl chicago"]
-  
+
   - name: "Chicago Fire"
     sport: "soccer"
     league: "MLS"
     keywords: ["fire", "chicago fire", "mls chicago"]
-  
+
   - name: "Chicago Sky"
     sport: "basketball"
     league: "WNBA"

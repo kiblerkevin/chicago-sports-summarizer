@@ -3,7 +3,7 @@ import numpy as np
 from typing import List, Dict
 import yaml
 import json
-from src.utils.logger import setup_logger
+from utils.logger import setup_logger
 
 logger = setup_logger(__name__)
 

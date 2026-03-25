@@ -7,11 +7,11 @@ Phase 1: News collection, deduplication, and storage
 import os
 from dotenv import load_dotenv
 from datetime import datetime
-from src.utils.logger import setup_logger
-from src.storage.database import init_db, get_session, Article
-from src.collectors.rss_collector import RSSCollector
-from src.collectors.api_collector import APICollector
-from src.processing.deduplicator import Deduplicator
+from utils.logger import setup_logger
+from storage.database import init_db, get_session, Article
+from collectors.rss_collector import RSSCollector
+from collectors.api_collector import APICollector
+from processing.deduplicator import Deduplicator
 
 # Load environment variables
 load_dotenv()

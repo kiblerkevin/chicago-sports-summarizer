@@ -3,7 +3,7 @@ import requests
 from datetime import datetime, timedelta
 from typing import List, Dict
 import yaml
-from src.utils.logger import setup_logger
+from utils.logger import setup_logger
 
 logger = setup_logger(__name__)
 
@@ -35,8 +35,16 @@ class RSSCollector:
         """Fetch and parse a single RSS feed"""
         articles = []
         
+        headers = {
+            'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36',
+            'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+            'Accept-Language': 'en-US,en;q=0.5',
+            'Accept-Encoding': 'gzip, deflate, br',
+            'Connection': 'keep-alive',
+        }
+
         try:
-            response = requests.get(feed_config['url'], timeout=self.timeout)
+            response = requests.get(feed_config['url'], headers=headers, timeout=self.timeout)
             response.raise_for_status()
             feed = feedparser.parse(response.content)
             
