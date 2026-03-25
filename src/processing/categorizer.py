@@ -3,6 +3,7 @@ import yaml
 from typing import List, Dict
 from agent.prompts import CATEGORIZE_PROMPT
 from utils.logger import setup_logger
+from utils.async_chain import AsyncChain
 
 logger = setup_logger(__name__)
 
@@ -13,9 +14,11 @@ class Categorizer:
         self.llm = llm
         self.topics = config['topics']
         self.topic_names = [t['name'] for t in self.topics]
-        self.chain = CATEGORIZE_PROMPT | self.llm
+        # Build a chain and wrap it for async invocation
+        chain = CATEGORIZE_PROMPT | self.llm
+        self.chain = AsyncChain(chain)
 
-    def categorize(self, articles: List[Dict]) -> List[Dict]:
+    async def categorize(self, articles: List[Dict]) -> List[Dict]:
         """Assign topics to each article using the LLM"""
         logger.info(f"Categorizing {len(articles)} articles")
         topics_str = '\n'.join(
@@ -24,7 +27,7 @@ class Categorizer:
 
         for article in articles:
             try:
-                result = self.chain.invoke({
+                result = await self.chain.invoke({
                     'topics': topics_str,
                     'title': article['title'],
                     'content': article['content'][:1000]  # Limit context to save tokens

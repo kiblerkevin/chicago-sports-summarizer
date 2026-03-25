@@ -1,5 +1,28 @@
 import yaml
 from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.output_parsers import JsonOutputParser
+from pydantic import BaseModel, Field
+
+# ---------------------------------------------------------------------------
+# Output schemas for structured parsing
+# ---------------------------------------------------------------------------
+
+class CategorizationResult(BaseModel):
+    """Schema for article categorization output"""
+    topics: list[str] = Field(description="List of topic names assigned to the article")
+    confidence: float = Field(description="Confidence score from 0 to 1")
+    reasoning: str = Field(description="Brief explanation of categorization")
+
+
+class EvaluationResult(BaseModel):
+    """Schema for summary evaluation output"""
+    accuracy: float = Field(description="Accuracy score from 1.0 to 5.0")
+    completeness: float = Field(description="Completeness score from 1.0 to 5.0")
+    readability: float = Field(description="Readability score from 1.0 to 5.0")
+    source_diversity: float = Field(description="Source diversity score from 1.0 to 5.0")
+    overall: float = Field(description="Overall score from 1.0 to 5.0")
+    reasoning: str = Field(description="Brief explanation of scores")
+
 
 # ---------------------------------------------------------------------------
 # Voice loader
@@ -61,6 +84,10 @@ Rules:
 - confidence is a float between 0 and 1
 - If the article is not relevant to Chicago sports, return {{"topics": [], "confidence": 0, "reasoning": "Not relevant"}}
 """)
+
+# Create a parser to enforce structured output
+categorize_parser = JsonOutputParser(pydantic_object=CategorizationResult)
+CATEGORIZE_CHAIN = CATEGORIZE_PROMPT | categorize_parser
 
 # ---------------------------------------------------------------------------
 # Summarization
@@ -136,3 +163,7 @@ Return a JSON object with this exact structure:
   "reasoning": "Brief explanation of scores"
 }}
 """)
+
+# Create a parser to enforce structured evaluation output
+evaluate_parser = JsonOutputParser(pydantic_object=EvaluationResult)
+EVALUATE_CHAIN = EVALUATE_PROMPT | evaluate_parser

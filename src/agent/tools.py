@@ -1,8 +1,18 @@
+import asyncio
 from langchain.tools import tool
 from typing import Any
 from utils.logger import setup_logger
 
 logger = setup_logger(__name__)
+
+
+async def _maybe_async_call(fn, *args, **kwargs):
+    """Helper to call `fn` whether it's sync or async."""
+    if asyncio.iscoroutinefunction(fn):
+        return await fn(*args, **kwargs)
+    else:
+        # Run blocking sync call in threadpool
+        return await asyncio.to_thread(fn, *args, **kwargs)
 
 def make_tools(collector_fn, deduplicator, categorizer, summarizer, memory):
     """
@@ -11,10 +21,10 @@ def make_tools(collector_fn, deduplicator, categorizer, summarizer, memory):
     """
 
     @tool
-    def fetch_news(_: str = '') -> str:
+    async def fetch_news(_: str = '') -> str:
         """Fetch and deduplicate Chicago sports news articles from all sources.
         Returns a summary of how many articles were collected per source."""
-        articles = collector_fn()
+        articles = await _maybe_async_call(collector_fn)
         unique = deduplicator.deduplicate(articles)
         filtered = memory.filter_new_articles(unique)
 
@@ -30,13 +40,12 @@ def make_tools(collector_fn, deduplicator, categorizer, summarizer, memory):
         return summary
 
     @tool
-    def categorize_articles(_: str = '') -> str:
+    async def categorize_articles(_: str = '') -> str:
         """Categorize collected articles into topics. Must run fetch_news first."""
         articles = _state.get('articles', [])
         if not articles:
             return "No articles to categorize. Run fetch_news first."
-
-        categorized = categorizer.categorize(articles)
+        categorized = await categorizer.categorize(articles)
         grouped = categorizer.group_by_topic(categorized)
         _state['grouped'] = grouped
         _state['articles'] = categorized
@@ -46,27 +55,26 @@ def make_tools(collector_fn, deduplicator, categorizer, summarizer, memory):
         return result
 
     @tool
-    def generate_summary(_: str = '') -> str:
+    async def generate_summary(_: str = '') -> str:
         """Generate HTML summary from categorized articles. Must run categorize_articles first."""
         grouped = _state.get('grouped', {})
         if not grouped:
             return "No categorized articles found. Run categorize_articles first."
-
         recent_context = memory.get_recent_context() if hasattr(memory, 'get_recent_context') else ''
-        html = summarizer.summarize(grouped, recent_context)
+        html = await summarizer.summarize(grouped, recent_context)
         _state['html_summary'] = html
 
         return f"Summary generated successfully ({len(html)} characters of HTML)."
 
     @tool
-    def evaluate_summary(_: str = '') -> str:
+    async def evaluate_summary(_: str = '') -> str:
         """Evaluate the quality of the generated summary using LLM-as-judge."""
         html = _state.get('html_summary', '')
         articles = _state.get('articles', [])
         if not html:
             return "No summary to evaluate. Run generate_summary first."
 
-        scores = summarizer.evaluate(html, articles)
+        scores = await _maybe_async_call(getattr(summarizer, 'evaluate'), html, articles)
         _state['quality_scores'] = scores
 
         return (

@@ -2,9 +2,10 @@
 """
 Chicago Sports Summarizer - Main Entry Point
 Phase 1: News collection, deduplication, and storage
-Phase 2: LangChain agent, categorization, summarization, evaluation
+Phase 2: LangChain agent, categorization, summarization, evaluation (fully async)
 """
 
+import asyncio
 import os
 from dotenv import load_dotenv
 from datetime import datetime
@@ -83,7 +84,7 @@ def store_summary(session, html: str, articles: list, scores: dict) -> Summary:
     return summary
 
 
-def main():
+async def main():
     logger.info("=" * 80)
     logger.info("Chicago Sports Summarizer - Starting")
     logger.info(f"Execution time: {datetime.now()}")
@@ -105,8 +106,8 @@ def main():
         stored_count = store_articles(session, unique_articles)
         logger.info(f"Stored {stored_count} new articles")
 
-        # ── Phase 2: Agent Pipeline ───────────────────────────────────────────
-        logger.info("Phase 2: Running agent pipeline...")
+        # ── Phase 2: Agent Pipeline (Async) ───────────────────────────────────
+        logger.info("Phase 2: Running agent pipeline (async)...")
         llm = get_llm()
         categorizer = Categorizer(llm)
         summarizer = Summarizer(llm)
@@ -120,7 +121,7 @@ def main():
         )
 
         orchestrator = AgentOrchestrator(llm, tools)
-        orchestrator.run()
+        await orchestrator.run()
 
         html_summary = state.get('html_summary', '')
         quality_scores = state.get('quality_scores', {})
@@ -146,4 +147,4 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    asyncio.run(main())
