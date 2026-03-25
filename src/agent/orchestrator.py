@@ -2,6 +2,7 @@ import asyncio
 from langchain.agents import create_agent
 from langchain_core.prompts import ChatPromptTemplate
 from utils.logger import setup_logger
+from config.observability_config import config
 
 logger = setup_logger(__name__)
 
@@ -34,11 +35,17 @@ class AgentOrchestrator:
             system_prompt=AGENT_SYSTEM_PROMPT
         )
 
-    async def run(self) -> str:
-        """Execute the full summarization pipeline asynchronously."""
+    async def run(self, metadata: dict = None) -> str:
+        """Execute the full summarization pipeline asynchronously.
+        
+        Args:
+            metadata: Optional metadata to include in trace (article count, etc.)
+        """
         logger.info("Starting agent execution")
         try:
             # invoke is sync, but we wrap it to allow awaiting
+            # Note: LangChain agents created with create_agent() automatically
+            # trace to LangSmith if LANGSMITH_API_KEY is set
             result = await asyncio.to_thread(
                 self.agent.invoke,
                 {'input': 'Run the daily Chicago sports summary pipeline.'}

@@ -18,6 +18,9 @@ def make_tools(collector_fn, deduplicator, categorizer, summarizer, memory):
     """
     Build LangChain tools bound to the provided pipeline components.
     Returns a list of tools for the ReAct agent.
+    
+    Note: Tool execution is automatically traced to LangSmith by the agent
+    created via create_agent() if LANGSMITH_API_KEY is set.
     """
 
     @tool

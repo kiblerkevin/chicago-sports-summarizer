@@ -18,6 +18,9 @@ langchain-text-splitters==1.1.1
 anthropic>=0.8.0
 google-genai>=1.50.0
 
+# Observability & Tracing
+langsmith>=0.1.0
+
 # News Collection
 feedparser>=6.0.12
 requests>=2.32.5
