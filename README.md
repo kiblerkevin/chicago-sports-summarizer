@@ -16,10 +16,11 @@ This agent monitors multiple news sources for Chicago sports teams (Bulls, Bears
 - Comprehensive logging
 
 ### Phase 2 (In Progress)
-- LangChain agent with ReAct pattern
-- Dynamic topic categorization
-- Context-aware summarization
-- LLM provider abstraction (Claude/Gemini)
+- LangChain agent with async ReAct pattern
+- Dynamic topic categorization via async chains
+- Context-aware summarization with AsyncChain wrapper
+- LLM provider abstraction (Claude/Gemini with fallback)
+- Structured JSON output parsing with Pydantic schemas
 
 ### Phase 3 (Planned)
 - Email review workflow
@@ -157,7 +158,7 @@ pytest tests/test_collectors.py
 
 ## Development Status
 
-**Current Phase:** Phase 1 - Foundation ✅
+**Current Phase:** Phase 2 - LangChain Agent with Async Migration ✅
 
 **Completed:**
 - ✅ Project structure
@@ -168,12 +169,18 @@ pytest tests/test_collectors.py
 - ✅ Database schema
 - ✅ Logging system
 - ✅ Basic tests
+- ✅ LangChain 1.2.13+ integration
+- ✅ Fully async agent pipeline (Categorizer, Summarizer, Tools, Orchestrator)
+- ✅ AsyncChain wrapper for sync chain invocation
+- ✅ Structured JSON output parsing with Pydantic schemas
+- ✅ Async unit tests with pytest-asyncio (16 tests passing)
 
 **Next Steps:**
-- LangChain agent setup
-- Topic categorization
-- Summary generation
-- Memory system
+- Email review workflow integration
+- WordPress posting
+- Quality monitoring dashboard
+- LangSmith observability hooks
+- Performance optimization
 
 ## Architecture
 
@@ -210,7 +217,33 @@ News Sources → Collectors → Deduplicator → Database
 
 - [Statement of Work](STATEMENT_OF_WORK.md) - Comprehensive project plan
 - [Configuration Guide](config/) - YAML configuration files
+- [LangChain Migration Guide](MIGRATION.md) - Async patterns and refactoring details
 - [API Documentation](docs/) - Coming soon
+
+## Recent Changes (LangChain Migration)
+
+### Async Architecture
+The agent pipeline now fully supports async/await patterns for improved concurrency:
+
+- **`src/utils/async_chain.py`**: Wraps sync chain.invoke() calls in threadpool for async compatibility
+- **`src/processing/categorizer.py`**: `Categorizer.categorize()` is now async
+- **`src/processing/summarizer.py`**: `Summarizer.summarize()` and `_summarize_topic()` are async
+- **`src/agent/tools.py`**: All tools (fetch_news, categorize_articles, generate_summary, evaluate_summary) are async
+- **`src/agent/orchestrator.py`**: Uses new `create_agent()` API with async `run()` method
+- **`src/main.py`**: Entry point wrapped with `asyncio.run()` for async execution
+
+### Structured Output
+Prompts now include Pydantic schemas for type-safe JSON parsing:
+
+- **`CategorizationResult`**: Validates topic assignments with confidence scores
+- **`EvaluationResult`**: Enforces quality metric structure (accuracy, completeness, readability, source_diversity)
+- Uses `JsonOutputParser` for automatic validation
+
+### Testing
+Added comprehensive async test coverage:
+- 7 new async tests in `tests/test_agent_async.py`
+- Tests for async tool execution, categorizer, summarizer, and orchestrator
+- All 16 tests passing (9 existing + 7 new)
 
 ## Troubleshooting
 
