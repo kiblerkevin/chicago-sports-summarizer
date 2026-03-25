@@ -2,103 +2,148 @@
 """
 Chicago Sports Summarizer - Main Entry Point
 Phase 1: News collection, deduplication, and storage
+Phase 2: LangChain agent, categorization, summarization, evaluation
 """
 
 import os
 from dotenv import load_dotenv
 from datetime import datetime
-from utils.logger import setup_logger
-from storage.database import init_db, get_session, Article
-from collectors.rss_collector import RSSCollector
-from collectors.api_collector import APICollector
-from processing.deduplicator import Deduplicator
+from src.utils.logger import setup_logger
+from src.utils.llm_factory import get_llm
+from src.storage.database import init_db, get_session, Article, Summary, QualityMetric
+from src.storage.memory import SummaryMemory
+from src.collectors.rss_collector import RSSCollector
+from src.collectors.api_collector import APICollector
+from src.processing.deduplicator import Deduplicator
+from src.processing.categorizer import Categorizer
+from src.processing.summarizer import Summarizer
+from src.agent.tools import make_tools
+from src.agent.orchestrator import AgentOrchestrator
 
-# Load environment variables
 load_dotenv()
-
 logger = setup_logger('main')
 
+
+def collect_all_articles():
+    """Collect articles from all sources and return combined list"""
+    rss_articles = RSSCollector().collect()
+    api_articles = APICollector().collect()
+    return rss_articles + api_articles
+
+
+def store_articles(session, articles: list) -> int:
+    """Persist unique articles to the database, return count stored"""
+    stored = 0
+    for data in articles:
+        try:
+            if session.query(Article).filter_by(url=data['url']).first():
+                continue
+            session.add(Article(
+                title=data['title'],
+                url=data['url'],
+                source=data['source'],
+                content=data['content'],
+                published_at=data['published_at'],
+                team=data.get('team', 'Unknown'),
+                embedding=data.get('embedding'),
+                is_duplicate=data.get('is_duplicate', False),
+                duplicate_of=data.get('duplicate_of')
+            ))
+            stored += 1
+        except Exception as e:
+            logger.error(f"Error storing article: {e}")
+    session.commit()
+    return stored
+
+
+def store_summary(session, html: str, articles: list, scores: dict) -> Summary:
+    """Persist generated summary and quality metrics to the database"""
+    article_urls = ','.join(a['url'] for a in articles)
+
+    summary = Summary(
+        html_content=html,
+        article_count=len(articles),
+        status='pending',
+        article_urls=article_urls
+    )
+    session.add(summary)
+    session.flush()  # Get summary.id before adding metrics
+
+    metric = QualityMetric(
+        summary_id=summary.id,
+        accuracy_score=scores.get('accuracy'),
+        completeness_score=scores.get('completeness'),
+        readability_score=scores.get('readability'),
+        source_diversity_score=scores.get('source_diversity'),
+        overall_score=scores.get('overall'),
+        evaluator_model=os.getenv('LLM_PROVIDER', 'claude')
+    )
+    session.add(metric)
+    session.commit()
+    return summary
+
+
 def main():
-    """Main execution flow"""
     logger.info("=" * 80)
     logger.info("Chicago Sports Summarizer - Starting")
     logger.info(f"Execution time: {datetime.now()}")
     logger.info("=" * 80)
-    
+
+    engine = init_db()
+    session = get_session(engine)
+
     try:
-        # Initialize database
-        logger.info("Initializing database...")
-        engine = init_db()
-        session = get_session(engine)
-        
-        # Collect articles from RSS feeds
-        logger.info("Collecting articles from RSS feeds...")
-        rss_collector = RSSCollector()
-        rss_articles = rss_collector.collect()
-        
-        # Collect articles from APIs
-        logger.info("Collecting articles from APIs...")
-        api_collector = APICollector()
-        api_articles = api_collector.collect()
-        
-        # Combine all articles
-        all_articles = rss_articles + api_articles
-        logger.info(f"Total articles collected: {len(all_articles)}")
-        
-        if not all_articles:
-            logger.warning("No articles collected. Exiting.")
-            return
-        
-        # Deduplicate articles
-        logger.info("Deduplicating articles...")
+        # ── Phase 1: Collection ───────────────────────────────────────────────
+        logger.info("Phase 1: Collecting articles...")
         deduplicator = Deduplicator()
-        unique_articles = deduplicator.deduplicate(all_articles)
-        
-        # Store articles in database
-        logger.info("Storing articles in database...")
-        stored_count = 0
-        for article_data in unique_articles:
-            try:
-                # Check if article already exists
-                existing = session.query(Article).filter_by(url=article_data['url']).first()
-                if existing:
-                    logger.debug(f"Article already exists: {article_data['title']}")
-                    continue
-                
-                article = Article(
-                    title=article_data['title'],
-                    url=article_data['url'],
-                    source=article_data['source'],
-                    content=article_data['content'],
-                    published_at=article_data['published_at'],
-                    team=article_data.get('team', 'Unknown'),
-                    embedding=article_data.get('embedding'),
-                    is_duplicate=article_data.get('is_duplicate', False),
-                    duplicate_of=article_data.get('duplicate_of')
-                )
-                session.add(article)
-                stored_count += 1
-            except Exception as e:
-                logger.error(f"Error storing article: {str(e)}")
-                continue
-        
-        session.commit()
-        logger.info(f"Stored {stored_count} new articles in database")
-        
-        # Summary statistics
-        total_articles = session.query(Article).count()
-        logger.info(f"Total articles in database: {total_articles}")
-        
+        memory = SummaryMemory(engine)
+
+        raw_articles = collect_all_articles()
+        logger.info(f"Collected {len(raw_articles)} raw articles")
+
+        unique_articles = deduplicator.deduplicate(raw_articles)
+        stored_count = store_articles(session, unique_articles)
+        logger.info(f"Stored {stored_count} new articles")
+
+        # ── Phase 2: Agent Pipeline ───────────────────────────────────────────
+        logger.info("Phase 2: Running agent pipeline...")
+        llm = get_llm()
+        categorizer = Categorizer(llm)
+        summarizer = Summarizer(llm)
+
+        tools, state = make_tools(
+            collector_fn=collect_all_articles,
+            deduplicator=deduplicator,
+            categorizer=categorizer,
+            summarizer=summarizer,
+            memory=memory
+        )
+
+        orchestrator = AgentOrchestrator(llm, tools)
+        orchestrator.run()
+
+        html_summary = state.get('html_summary', '')
+        quality_scores = state.get('quality_scores', {})
+        articles_used = state.get('articles', [])
+
+        if not html_summary:
+            logger.warning("No summary generated. Exiting.")
+            return
+
+        summary = store_summary(session, html_summary, articles_used, quality_scores)
+        logger.info(f"Summary stored with ID {summary.id} (status: pending)")
+        logger.info(f"Quality score: {quality_scores.get('overall', 'N/A')}/5.0")
+
         logger.info("=" * 80)
-        logger.info("Phase 1 execution completed successfully")
+        logger.info("Execution completed successfully")
         logger.info("=" * 80)
-        
+
     except Exception as e:
-        logger.error(f"Error in main execution: {str(e)}", exc_info=True)
+        logger.error(f"Fatal error: {e}", exc_info=True)
         raise
     finally:
-        if 'session' in locals():
-            session.close()
+        session.close()
+
 
 if __name__ == '__main__':
     main()
