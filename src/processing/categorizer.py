@@ -1,8 +1,8 @@
 import json
 import yaml
 from typing import List, Dict
-from src.agent.prompts import CATEGORIZE_PROMPT
-from src.utils.logger import setup_logger
+from agent.prompts import CATEGORIZE_PROMPT
+from utils.logger import setup_logger
 
 logger = setup_logger(__name__)
 

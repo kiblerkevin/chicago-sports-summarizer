@@ -1,8 +1,8 @@
 from datetime import datetime, timedelta
 from typing import List, Dict
 import yaml
-from src.storage.database import get_session, Article, Summary
-from src.utils.logger import setup_logger
+from storage.database import get_session, Article, Summary
+from utils.logger import setup_logger
 
 logger = setup_logger(__name__)
 

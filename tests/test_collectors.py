@@ -1,7 +1,7 @@
 import pytest
 from unittest.mock import Mock, patch
 from datetime import datetime
-from src.collectors.rss_collector import RSSCollector
+from collectors.rss_collector import RSSCollector
 
 def test_rss_collector_initialization():
     """Test RSS collector initializes correctly"""
@@ -26,8 +26,8 @@ def test_extract_team():
     team = collector._extract_team(text)
     assert team == "Unknown"
 
-@patch('src.collectors.rss_collector.requests.get')
-@patch('src.collectors.rss_collector.feedparser.parse')
+@patch('collectors.rss_collector.requests.get')
+@patch('collectors.rss_collector.feedparser.parse')
 def test_fetch_feed(mock_parse, mock_get):
     """Test fetching a single feed"""
     # Mock response

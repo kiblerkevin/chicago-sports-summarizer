@@ -1,6 +1,6 @@
 from langchain.tools import tool
 from typing import Any
-from src.utils.logger import setup_logger
+from utils.logger import setup_logger
 
 logger = setup_logger(__name__)
 

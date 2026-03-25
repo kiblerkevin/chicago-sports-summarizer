@@ -1,6 +1,6 @@
-from langchain.agents import AgentExecutor, create_react_agent
+from langchain.agents import create_agent
 from langchain.prompts import PromptTemplate
-from src.utils.logger import setup_logger
+from utils.logger import setup_logger
 
 logger = setup_logger(__name__)
 
@@ -34,14 +34,7 @@ Final Answer: Summary of what was accomplished and the quality scores
 
 class AgentOrchestrator:
     def __init__(self, llm, tools):
-        agent = create_react_agent(llm, tools, AGENT_PROMPT)
-        self.executor = AgentExecutor(
-            agent=agent,
-            tools=tools,
-            verbose=True,
-            max_iterations=10,
-            handle_parsing_errors=True
-        )
+        self.agent = create_agent(model=llm, tools=tools, system_prompt=AGENT_PROMPT)
 
     def run(self) -> str:
         """Execute the full summarization pipeline"""

@@ -1,5 +1,5 @@
 import pytest
-from src.processing.deduplicator import Deduplicator
+from processing.deduplicator import Deduplicator
 
 def test_deduplicator_initialization():
     """Test deduplicator initializes correctly"""

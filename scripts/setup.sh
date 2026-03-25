@@ -55,12 +55,12 @@ mkdir -p data/summaries data/feedback logs
 
 # Initialize database
 echo "Initializing database..."
-python3 -c "from src.storage.database import init_db; init_db()"
+python3 -c "from storage.database import init_db; init_db()"
 
 # Load topics into database
 echo "Loading topics into database..."
 python3 -c "
-from src.storage.database import init_db, get_session, Topic
+from storage.database import init_db, get_session, Topic
 import yaml
 
 engine = init_db()

@@ -11,10 +11,18 @@ class Deduplicator:
     def __init__(self, config_path='config/llm_config.yaml'):
         with open(config_path, 'r') as f:
             config = yaml.safe_load(f)
-        
-        self.model = SentenceTransformer(config['embeddings']['model'])
-        self.threshold = config['deduplication']['similarity_threshold']
-        logger.info(f"Loaded embedding model: {config['embeddings']['model']}")
+        # Support missing `embeddings` config by falling back to a sensible default
+        emb_model = None
+        if isinstance(config, dict):
+            emb_model = config.get('embeddings', {}).get('model')
+
+        if not emb_model:
+            emb_model = 'all-MiniLM-L6-v2'
+            logger.warning(f"No embeddings model specified in {config_path}; falling back to {emb_model}")
+
+        self.model = SentenceTransformer(emb_model)
+        self.threshold = config.get('deduplication', {}).get('similarity_threshold', 0.85)
+        logger.info(f"Loaded embedding model: {emb_model}")
     
     def deduplicate(self, articles: List[Dict]) -> List[Dict]:
         """Deduplicate articles using semantic similarity"""

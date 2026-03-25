@@ -8,17 +8,17 @@ Phase 2: LangChain agent, categorization, summarization, evaluation
 import os
 from dotenv import load_dotenv
 from datetime import datetime
-from src.utils.logger import setup_logger
-from src.utils.llm_factory import get_llm
-from src.storage.database import init_db, get_session, Article, Summary, QualityMetric
-from src.storage.memory import SummaryMemory
-from src.collectors.rss_collector import RSSCollector
-from src.collectors.api_collector import APICollector
-from src.processing.deduplicator import Deduplicator
-from src.processing.categorizer import Categorizer
-from src.processing.summarizer import Summarizer
-from src.agent.tools import make_tools
-from src.agent.orchestrator import AgentOrchestrator
+from utils.logger import setup_logger
+from utils.llm_factory import get_llm
+from storage.database import init_db, get_session, Article, Summary, QualityMetric
+from storage.memory import SummaryMemory
+from collectors.rss_collector import RSSCollector
+from collectors.api_collector import APICollector
+from processing.deduplicator import Deduplicator
+from processing.categorizer import Categorizer
+from processing.summarizer import Summarizer
+from agent.tools import make_tools
+from agent.orchestrator import AgentOrchestrator
 
 load_dotenv()
 logger = setup_logger('main')

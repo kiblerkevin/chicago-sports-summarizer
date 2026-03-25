@@ -2,8 +2,8 @@ import json
 from datetime import datetime
 from typing import Dict, List
 import yaml
-from src.agent.prompts import SUMMARIZE_TOPIC_PROMPT, SUMMARIZE_FULL_PROMPT, EVALUATE_PROMPT, VOICE_INSTRUCTIONS
-from src.utils.logger import setup_logger
+from agent.prompts import SUMMARIZE_TOPIC_PROMPT, SUMMARIZE_FULL_PROMPT, EVALUATE_PROMPT, VOICE_INSTRUCTIONS
+from utils.logger import setup_logger
 
 logger = setup_logger(__name__)
 
